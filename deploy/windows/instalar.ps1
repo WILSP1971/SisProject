@@ -5,7 +5,7 @@
 # URL Rewrite 2.1 y Application Request Routing (ARR) 3.0. Ver docs\Despliegue_Windows_IIS.md
 #
 #   cd C:\SisProject\app
-#   powershell -ExecutionPolicy Bypass -File deploy\windows\instalar.ps1 -Sitio "appsintranet.esculapiosis.com" -CorreoAdmin "tu@correo.com"
+#   powershell -ExecutionPolicy Bypass -File deploy\windows\instalar.ps1 -Sitio "AppInternasGrupoCampbell" -CorreoAdmin "tu@correo.com"
 #
 # Se puede volver a ejecutar sin riesgo: conserva el .env (claves), la base de datos y los servicios.
 # =====================================================================
@@ -14,7 +14,7 @@ param(
   [string]$Dominio      = 'appsintranet.esculapiosis.com',
   [string]$Ruta         = '/SisProject',
   [string]$CorreoAdmin  = '',
-  [string]$Base         = 'C:\SisProject',
+  [string]$Base         = '',                # por defecto: la carpeta que contiene app (p. ej. E:\App\PortalSisProject)
   [string]$Nssm         = '',
   [string]$PgServidor   = '127.0.0.1',
   [int]$PgPuerto        = 5432,
@@ -27,6 +27,7 @@ param(
 Exigir-Administrador
 
 $App    = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+if (-not $Base) { $Base = Split-Path $App -Parent }
 if ($App.Contains(' ') -or $Base.Contains(' ')) { Falla "Use carpetas sin espacios (por ejemplo C:\SisProject\app). Actual: $App" }
 $Config = Join-Path $Base 'config'
 $EnvArc = Join-Path $Config '.env'
@@ -53,7 +54,7 @@ foreach ($d in @($Config, $Logs, $IisDir, (Join-Path $Base 'releases\web'))) { N
 # ---------------------------------------------------------------------
 Paso '2/7 Secretos y archivo .env'
 if (Test-Path $EnvArc) {
-  Ok "Ya existe $EnvArc: se conserva (no se regeneran claves)"
+  Ok "Ya existe ${EnvArc}: se conserva (no se regeneran claves)"
 } else {
   # Claves aleatorias y par RS256 para los JWT de la API (con Node, sin depender de openssl)
   $gen = node -e "const c=require('crypto');const h=()=>c.randomBytes(18).toString('hex');const k=c.generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});const u=s=>s.trim().replace(/\r?\n/g,'\\n');process.stdout.write([h(),h(),h(),c.randomBytes(32).toString('base64'),u(k.privateKey),u(k.publicKey)].join('|'))"

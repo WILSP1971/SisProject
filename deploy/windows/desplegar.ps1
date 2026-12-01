@@ -10,13 +10,14 @@
 # =====================================================================
 param(
   [switch]$SinGit,
-  [string]$Base = 'C:\SisProject',
+  [string]$Base = '',   # por defecto: la carpeta que contiene app
   [string]$Nssm = ''
 )
 . (Join-Path $PSScriptRoot 'comun.ps1')
 Exigir-Administrador
 
 $App     = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+if (-not $Base) { $Base = Split-Path $App -Parent }
 $Config  = Join-Path $Base 'config\.env'
 $Releases = Join-Path $Base 'releases\web'
 if (-not (Test-Path $Config)) { Falla "No existe $Config. Ejecute primero deploy\windows\instalar.ps1" }
