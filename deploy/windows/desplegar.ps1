@@ -86,19 +86,43 @@ Ok 'Compilación lista'
 Paso '6/8 Publicación de la web'
 # La web se copia a releases\web\<fecha>-<commit>; el servicio usa releases\web\actual (enlace de directorio).
 # Mientras se compila, la versión anterior sigue atendiendo. Se conservan las 3 últimas.
+#
+# node_modules NO se copia: el empaquetado standalone de Next.js omite paquetes en Windows (MODULE_NOT_FOUND) y
+# completar con otra copia duplica React ("Cannot read properties of null (reading 'useRef')"). La versión
+# publicada usa enlaces (junction) a los node_modules de app: una sola copia, la misma con que se compiló.
+$modulosWeb = @('node_modules', 'apps\web\node_modules')
+function Quitar-Enlaces([string]$carpeta) {
+  # rmdir sobre un junction quita solo el enlace. Remove-Item -Recurse en PowerShell 4 entraría y BORRARÍA
+  # el contenido real de app\node_modules: por eso los enlaces se quitan siempre antes de borrar una versión.
+  foreach ($m in $modulosWeb) {
+    $p = Join-Path $carpeta $m
+    if (Test-Path $p) {
+      if ((Get-Item $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { cmd /c rmdir "$p" | Out-Null }
+    }
+  }
+}
+function Borrar-Version([string]$carpeta) {
+  Quitar-Enlaces $carpeta
+  Remove-Item $carpeta -Recurse -Force -ErrorAction SilentlyContinue
+}
 $id  = (Get-Date -Format 'yyyyMMddHHmmss') + "-$sha"
 $rel = Join-Path $Releases $id
 New-Item -ItemType Directory -Force -Path $rel | Out-Null
 $standalone = Join-Path $App 'apps\web\.next\standalone'
 if (-not (Test-Path (Join-Path $standalone 'apps\web\server.js'))) { Falla 'No se generó apps\web\.next\standalone (output: standalone)' }
-Copiar-Carpeta $standalone $rel
+& robocopy $standalone $rel /E /XD node_modules /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { Falla "robocopy no pudo copiar $standalone" }
+$global:LASTEXITCODE = 0
 Copiar-Carpeta (Join-Path $App 'apps\web\public') (Join-Path $rel 'apps\web\public')
 Copiar-Carpeta (Join-Path $App 'apps\web\.next\static') (Join-Path $rel 'apps\web\.next\static')
-# Comprobación: la copia debe poder cargar Next.js. NODE_PATH = node_modules de app (como lo fija lanzador.cjs
-# en los servicios): cubre los paquetes que el empaquetado standalone de Next.js no copia.
-$env:NODE_PATH = Join-Path $App 'node_modules'
+foreach ($m in $modulosWeb) {
+  $origen = Join-Path $App $m
+  if (Test-Path $origen) { cmd /c mklink /J "$(Join-Path $rel $m)" "$origen" | Out-Null }
+}
+# Comprobación: la copia debe poder cargar Next.js y sus dependencias
+$env:NODE_PATH = ''
 $salida = & node (Join-Path $PSScriptRoot 'verificar-modulos.cjs') (Join-Path $rel 'apps\web')
-if ($LASTEXITCODE -ne 0) { Remove-Item $rel -Recurse -Force -ErrorAction SilentlyContinue; Falla "La web publicada no carga: $salida" }
+if ($LASTEXITCODE -ne 0) { Borrar-Version $rel; Falla "La web publicada no carga: $salida" }
 $global:LASTEXITCODE = 0
 Ok "$salida"
 $actual = Join-Path $Releases 'actual'
@@ -108,7 +132,7 @@ if ($hayServicioWeb) { & $nssmExe stop SisProject-Web | Out-Null }
 if (Test-Path $actual) { cmd /c rmdir "$actual" | Out-Null }
 cmd /c mklink /J "$actual" "$rel" | Out-Null
 Get-ChildItem $Releases -Directory | Where-Object { $_.Name -ne 'actual' -and $_.Name -ne $id } |
-  Sort-Object Name -Descending | Select-Object -Skip 2 | ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+  Sort-Object Name -Descending | Select-Object -Skip 2 | ForEach-Object { Borrar-Version $_.FullName }
 Ok "Web publicada en releases\web\$id"
 
 # ---------------------------------------------------------------------

@@ -36,10 +36,7 @@ function leerEnv(ruta) {
 
 let env;
 try {
-  // NODE_PATH: node_modules de app (este archivo está en app\deploy\windows). La web publicada en
-  // releases\web resuelve ahí los paquetes que el empaquetado standalone de Next.js no copió.
-  const nodePath = require('path').resolve(__dirname, '..', '..', 'node_modules');
-  env = { ...process.env, ...leerEnv(archivoEnv), SISPROJECT_ENV: archivoEnv, NODE_ENV: 'production', NODE_PATH: nodePath };
+  env = { ...process.env, ...leerEnv(archivoEnv), SISPROJECT_ENV: archivoEnv, NODE_ENV: 'production' };
 } catch (e) {
   console.error(`[lanzador] No se pudo leer ${archivoEnv}: ${e.message}`);
   process.exit(1);
