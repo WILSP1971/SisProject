@@ -5,7 +5,7 @@
   "description": "SisProject - Gestión y Dirección de Proyectos (Windows Server + IIS)",
   "packageManager": "pnpm@9.15.0",
   "engines": {
-    "node": ">=20.12"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "turbo dev",

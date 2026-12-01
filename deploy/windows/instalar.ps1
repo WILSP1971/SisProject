@@ -42,7 +42,7 @@ Write-Host "  Código: $App   ·   Configuración: $EnvArc"
 Paso '1/7 Requisitos'
 $nodeV = (node -v) 2>$null
 if (-not $nodeV) { Falla 'Node.js no está instalado' }
-if ([int]($nodeV.TrimStart('v').Split('.')[0]) -lt 20) { Falla "Se requiere Node.js 20 o superior (instalado: $nodeV)" }
+if ([version]$nodeV.TrimStart('v') -lt [version]'20.19.0') { Falla "Se requiere Node.js 20.19 o superior (instalado: $nodeV). Instale node-v20.20.2-x64.msi desde https://nodejs.org/dist/v20.20.2/" }
 Ok "Node.js $nodeV"
 $psql = Buscar-Psql; Ok "psql: $psql"
 $nssmExe = Buscar-Nssm $Nssm; Ok "NSSM: $nssmExe"

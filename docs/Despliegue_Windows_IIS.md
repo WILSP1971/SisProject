@@ -22,7 +22,7 @@ de Windows (con NSSM) que escuchan únicamente en `127.0.0.1`.
 
 ## Paso 0 · Requisitos del servidor
 
-Ya instalados: **Node.js 20+**, npm, **Python 3**, **PostgreSQL 16.4**, **NSSM** e IIS.
+Ya instalados: **Node.js 20.19 o superior** (recomendado 20.20.2: `https://nodejs.org/dist/v20.20.2/node-v20.20.2-x64.msi`; Tailwind 4 no compila con 20.18 o anterior), npm, **Python 3**, **PostgreSQL 16.4**, **NSSM** e IIS.
 Abra **PowerShell como Administrador** y compruebe:
 
 ```powershell
@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\instalar.ps1 -Sitio "NOM
 
 Recorre 7 pasos:
 
-1. Verifica Node 20+, psql, NSSM, Python, URL Rewrite y ARR
+1. Verifica Node 20.19+, psql, NSSM, Python, URL Rewrite y ARR
 2. Genera `C:\SisProject\config\.env` con claves aleatorias (BD, `AUTH_SECRET`, par RS256 de los JWT); solo Administradores y SYSTEM pueden leerlo
 3. PostgreSQL: rol `sierraflow_owner`, base `sisproject`, migraciones y roles de la aplicación
 4. Compila y publica (`desplegar.ps1`)
