@@ -68,6 +68,13 @@ $sha = (git rev-parse --short HEAD 2>$null)
 if (-not $sha) { $sha = 'local' }
 $env:GIT_SHA = $sha
 $env:NODE_OPTIONS = '--max-old-space-size=2048'
+# Tailwind 4 usa paquetes que solo existen como módulos ES (magic-string 1.x). Node 20.19+
+# los carga con require(); en Node 20.17/20.18 hace falta activarlo con esta opción.
+$nv = [version]((node -v).TrimStart('v'))
+if ($nv.Major -eq 20 -and $nv.Minor -lt 19) {
+  $env:NODE_OPTIONS += ' --experimental-require-module'
+  Aviso "Node ${nv}: se activa --experimental-require-module (actualice a Node 20.19 o superior para quitarlo)"
+}
 Ejecutar 'pnpm' @('--filter', '@sierraflow/contratos', 'build') 'Falló la compilación de contratos'
 Ejecutar 'pnpm' @('--filter', '@sierraflow/api', 'build') 'Falló la compilación de la API'
 Ejecutar 'pnpm' @('--filter', '@sierraflow/web', 'build') 'Falló la compilación de la web'
