@@ -40,7 +40,10 @@ $env:CI = 'true'
 if (-not (Get-Command pnpm -ErrorAction SilentlyContinue)) {
   Ejecutar 'npm' @('install', '-g', 'pnpm@9') 'No se pudo instalar pnpm'
 }
-Ejecutar 'pnpm' @('install', '--frozen-lockfile') 'pnpm install falló'
+# node-linker=hoisted: node_modules plano (como npm), sin enlaces a node_modules\.pnpm. Necesario en Windows:
+# la salida standalone de Next.js se copia con robocopy, que convierte esos enlaces en carpetas y rompe la
+# estructura de pnpm (MODULE_NOT_FOUND al iniciar la web). confirmModulesPurge=false: rehace node_modules sin preguntar.
+Ejecutar 'pnpm' @('install', '--frozen-lockfile', '--config.node-linker=hoisted', '--config.confirmModulesPurge=false') 'pnpm install falló'
 Ok 'Dependencias instaladas'
 
 # ---------------------------------------------------------------------
@@ -91,6 +94,11 @@ if (-not (Test-Path (Join-Path $standalone 'apps\web\server.js'))) { Falla 'No s
 Copiar-Carpeta $standalone $rel
 Copiar-Carpeta (Join-Path $App 'apps\web\public') (Join-Path $rel 'apps\web\public')
 Copiar-Carpeta (Join-Path $App 'apps\web\.next\static') (Join-Path $rel 'apps\web\.next\static')
+# Comprobación: la copia debe poder cargar Next.js (falla si node_modules quedó con enlaces de pnpm)
+Push-Location (Join-Path $rel 'apps\web')
+node -e "require.resolve('next/dist/server/next.js'); require.resolve('styled-jsx/package.json'); require.resolve('react')" 2>$null
+$okModulos = ($LASTEXITCODE -eq 0); Pop-Location
+if (-not $okModulos) { Remove-Item $rel -Recurse -Force -ErrorAction SilentlyContinue; Falla 'La copia de la web no encuentra sus módulos (next, react, styled-jsx). Borre la carpeta node_modules de app y vuelva a desplegar' }
 $actual = Join-Path $Releases 'actual'
 $nssmExe = Buscar-Nssm $Nssm
 $hayServicioWeb = [bool](Get-Service 'SisProject-Web' -ErrorAction SilentlyContinue)
