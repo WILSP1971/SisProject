@@ -12,7 +12,7 @@ import { tiempoReal } from '@/lib/tiempo-real';
 import { Avatar } from '@/componentes/ui/primitivos';
 import { guardarServidor, servidorElegido } from '@/modulos/solicitudes/infraestructura/catalogos-organizacion';
 import { useUsuario } from './proveedores';
-import { veConfiguracion } from './perfil';
+import { veConfiguracion, veUsuarios } from './perfil';
 import { conBase } from '@/lib/ruta-base';
 
 const ETIQUETA_ROL: Record<string, string> = {
@@ -107,7 +107,7 @@ export function MenuUsuario() {
                 <Settings className="size-4" /> Configuración
               </Link>
             )}
-            {usuario.roles.includes('ADMIN') && (
+            {veUsuarios(rolesVista) && (
               <Link href="/administracion/usuarios" role="menuitem" onClick={() => setAbierto(false)}
                 className="flex items-center gap-2.5 px-4 py-2 text-sm text-atenuado hover:bg-panel-2 hover:text-texto">
                 <Users className="size-4" /> Usuarios y equipos

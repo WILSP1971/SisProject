@@ -20,5 +20,14 @@ export function perfilDe(roles: readonly Rol[]): Perfil {
  */
 export const creaSolicitudes = (roles: readonly Rol[]) => perfilDe(roles) === 'SOLICITANTE';
 
-/** Configuración: solo el administrador de la aplicación. */
+/** Configuración: solo el administrador de la aplicación (ni director ni líder). */
 export const veConfiguracion = (roles: readonly Rol[]) => roles.includes('ADMIN');
+
+/** Usuarios y equipos: solo el administrador de la aplicación (ni director ni líder). */
+export const veUsuarios = (roles: readonly Rol[]) => roles.includes('ADMIN');
+
+/**
+ * Asignación de ingenieros: administrador y líder técnico. El director no asigna (no ve el menú ni la
+ * pantalla, y en el detalle y el Kanban no aparece la acción "Asignar").
+ */
+export const veAsignacion = (roles: readonly Rol[]) => roles.includes('ADMIN') || roles.includes('LIDER');

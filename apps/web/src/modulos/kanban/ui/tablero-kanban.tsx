@@ -11,6 +11,7 @@ import { dbLocal, type SolicitudLocal } from '@/lib/offline/db';
 import { cn } from '@/lib/utils';
 import { Avatar, BarraProgreso, Boton } from '@/componentes/ui/primitivos';
 import { useActor } from '@/componentes/layout/proveedores';
+import { veAsignacion } from '@/componentes/layout/perfil';
 import { cambiarEstado } from '@/modulos/solicitudes/aplicacion/casos-uso';
 import { InsigniaPrioridad } from '@/modulos/solicitudes/ui/insignias';
 
@@ -43,7 +44,7 @@ export function TableroKanban() {
     (!q || s.titulo.toLowerCase().includes(q) || s.codigo.toLowerCase().includes(q)));
 
   const reglaHacia = (s: SolicitudLocal, hacia: EstadoSolicitud) =>
-    transicionesDisponibles(s.estado, actor.roles).find((r) => r.hacia === hacia);
+    transicionesDisponibles(s.estado, actor.roles).find((r) => r.hacia === hacia && (hacia !== 'ASIGNADA' || veAsignacion(actor.roles)));
 
   const mover = async (s: SolicitudLocal, regla: ReglaTransicion, coment?: string) => {
     if (regla.hacia === 'ASIGNADA') {
@@ -111,7 +112,8 @@ export function TableroKanban() {
               </header>
               <ul className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
                 {tarjetas.map((s) => {
-                  const opciones = transicionesDisponibles(s.estado, actor.roles);
+                  // "Asignar" solo para quien puede asignar (no el director)
+                  const opciones = transicionesDisponibles(s.estado, actor.roles).filter((r) => r.hacia !== 'ASIGNADA' || veAsignacion(actor.roles));
                   return (
                     <li key={s.id} draggable={opciones.length > 0}
                       onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; setArrastrando(s); }}

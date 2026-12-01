@@ -16,6 +16,7 @@ import { AdjuntosSolicitud } from '@/modulos/adjuntos/ui/adjuntos-solicitud';
 import { cn, fecha, fechaHora, haceTiempo } from '@/lib/utils';
 import { Avatar, BarraProgreso, Boton, Tarjeta, Vacio } from '@/componentes/ui/primitivos';
 import { useActor } from '@/componentes/layout/proveedores';
+import { veAsignacion } from '@/componentes/layout/perfil';
 import { cambiarEstado, comentar, marcarCriterio } from '../aplicacion/casos-uso';
 import { InsigniaEstado, InsigniaPrioridad } from './insignias';
 import { LineaDeVida } from './linea-de-vida';
@@ -120,7 +121,8 @@ export function DetalleSolicitud() {
   }
 
   const s = solicitud;
-  const acciones = transicionesDisponibles(s.estado, actor.roles);
+  // "Asignar" lleva a la pantalla de asignación: solo para quien puede asignar (no el director)
+  const acciones = transicionesDisponibles(s.estado, actor.roles).filter((r) => r.hacia !== 'ASIGNADA' || veAsignacion(actor.roles));
   const criteriosEditables = ['EN_DESARROLLO', 'EN_VALIDACION'].includes(s.estado);
   // Avance por tareas y calificación: líderes/directores y el propio equipo asignado
   const esGestor = actor.roles.some((r) => r === 'LIDER' || r === 'DIRECTOR' || r === 'ADMIN');

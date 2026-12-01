@@ -10,7 +10,7 @@ export default function PaginaSinConexion() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-md rounded-2xl border border-borde bg-panel/80 p-8 text-center">
-        <img src={conBase('/icono.svg')} alt="" className="mx-auto size-12" />
+        <img src={conBase('/iconos/logo-sis.png')} alt="SIS · Servicios Integrales en Sistemas" className="mx-auto h-16 w-auto" />
         <h1 className="mt-5 text-xl font-semibold">Estás sin conexión</h1>
         <p className="mt-2 text-sm text-atenuado">
           Esta pantalla todavía no estaba guardada en este equipo. Tus solicitudes y los cambios que hiciste

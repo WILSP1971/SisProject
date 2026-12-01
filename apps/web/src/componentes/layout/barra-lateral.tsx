@@ -27,8 +27,8 @@ type Seccion = { titulo?: string; items: Item[] };
 const CUENTA: Seccion = {
   titulo: 'Cuenta',
   items: [
+    // Usuarios y equipos y Configuración: solo el administrador (ni director ni líder)
     { href: '/administracion/usuarios', etiqueta: 'Usuarios y equipos', icono: UserCog, roles: ['ADMIN'] },
-    // Configuración: solo el administrador de la aplicación
     { href: '/configuracion', etiqueta: 'Configuración', icono: Settings, roles: ['ADMIN'] },
     { href: '/ayuda', etiqueta: 'Ayuda', icono: HelpCircle },
   ],
@@ -71,7 +71,8 @@ const MENUS: Record<Perfil, Seccion[]> = {
     {
       titulo: 'Gestión',
       items: [
-        { href: '/gestion/asignacion', etiqueta: 'Asignación', icono: UsersRound },
+        // Asignación: administrador y líder técnico (el director no asigna)
+        { href: '/gestion/asignacion', etiqueta: 'Asignación', icono: UsersRound, roles: ['ADMIN', 'LIDER'] },
         { href: '/gestion/kanban', etiqueta: 'Kanban', icono: Workflow },
         { href: '/gestion/evaluacion', etiqueta: 'Evaluación y tareas', icono: ClipboardCheck },
       ],
@@ -103,7 +104,7 @@ export function BarraLateral() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-borde bg-panel/60 backdrop-blur lg:flex">
       <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-5">
-        <img src={conBase('/icono.svg')} alt="" className="size-8" />
+        <img src={conBase('/iconos/logo-simbolo.png')} alt="SIS" className="size-8 object-contain" />
         <span className="text-lg font-semibold tracking-tight">
           Sis<span className="text-primario">Project</span>
         </span>

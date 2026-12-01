@@ -25,9 +25,9 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-borde bg-panel/60 p-12 lg:flex">
-        <div className="flex items-center gap-2.5">
-          <img src={conBase('/icono.svg')} alt="" className="size-9" />
-          <span className="text-xl font-semibold">Sis<span className="text-primario">Project</span></span>
+        <div className="flex items-center gap-4">
+          <img src={conBase('/iconos/logo-sis.png')} alt="SIS · Servicios Integrales en Sistemas" className="h-16 w-auto" />
+          <span className="border-l border-borde pl-4 text-xl font-semibold">Sis<span className="text-primario">Project</span></span>
         </div>
         <div>
           <h1 className="max-w-md text-4xl font-semibold leading-tight tracking-tight">
@@ -43,6 +43,11 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
 
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
+          {/* En pantallas pequeñas el panel izquierdo no se muestra: el logo va aquí */}
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <img src={conBase('/iconos/logo-sis.png')} alt="SIS · Servicios Integrales en Sistemas" className="h-12 w-auto" />
+            <span className="border-l border-borde pl-3 text-lg font-semibold">Sis<span className="text-primario">Project</span></span>
+          </div>
           <h2 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
           <p className="mt-1 text-sm text-atenuado">Usa tu cuenta corporativa.</p>
 
@@ -51,7 +56,7 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
               <p>{error === 'AccessDenied' ? 'Tu cuenta no fue autorizada.' : 'No fue posible iniciar sesión.'}</p>
               {motivo && <p className="mt-1 text-xs text-red-200">Motivo: {motivo.slice(0, 200)}</p>}
               {!motivo && error === 'Configuration' && (
-                <p className="mt-1 text-xs text-red-200">Error de configuración del servidor. Revisa los registros: pm2 logs sierraflow-web</p>
+                <p className="mt-1 text-xs text-red-200">Error de configuración del servidor. Revisa el registro del servicio SisProject-Web (carpeta logs).</p>
               )}
             </div>
           )}
