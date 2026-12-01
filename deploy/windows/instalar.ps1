@@ -228,7 +228,7 @@ Copy-Item (Join-Path $PSScriptRoot 'web.config') (Join-Path $IisDir 'web.config'
 # El web.config usa los puertos por defecto: se ajustan si se eligieron otros
 $wc = [IO.File]::ReadAllText((Join-Path $IisDir 'web.config'))
 $wc = $wc.Replace('127.0.0.1:3010', "127.0.0.1:$PuertoWeb").Replace('127.0.0.1:4010', "127.0.0.1:$PuertoApi").Replace('127.0.0.1:8010', "127.0.0.1:$PuertoAnalitica")
-$wc = $wc.Replace('(3010|4010|8010)', "($PuertoWeb|$PuertoApi|$PuertoAnalitica)").Replace('/PortalSisProject/', "$Ruta/")
+$wc = $wc.Replace('(3010|4010|8010)', "($PuertoWeb|$PuertoApi|$PuertoAnalitica)").Replace('/PortalSisProject', $Ruta)
 Escribir-Utf8 (Join-Path $IisDir 'web.config') $wc
 
 Import-Module WebAdministration
