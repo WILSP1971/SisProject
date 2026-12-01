@@ -24,6 +24,9 @@ if (-not (Get-Command psql -ErrorAction SilentlyContinue)) {
   Write-Host "Usando $($candidato.FullName)" -ForegroundColor DarkGray
 }
 
+# En Windows psql deja de leer opciones al primer argumento que no lo es: por eso
+# la cadena de conexion va siempre con -d y despues de las demas opciones.
+
 # --- 2. Cadena de conexion -----------------------------------------------------
 $url = $env:DATABASE_URL_OWNER
 if (-not $url -and (Test-Path "$raiz\.env")) {
@@ -40,7 +43,7 @@ CREATE SCHEMA IF NOT EXISTS gestion;
 CREATE TABLE IF NOT EXISTS gestion.migraciones_aplicadas(
   archivo varchar(200) PRIMARY KEY, aplicada_en timestamptz NOT NULL DEFAULT now());
 "@
-$init | psql $url -v ON_ERROR_STOP=1 -q
+$init | psql -v ON_ERROR_STOP=1 -q -d $url
 if ($LASTEXITCODE -ne 0) { throw "No se pudo conectar o inicializar el control de migraciones. Revise DATABASE_URL_OWNER." }
 
 $archivos = @(Get-ChildItem "$dir\migraciones\*.sql" | Sort-Object Name) +
@@ -48,12 +51,12 @@ $archivos = @(Get-ChildItem "$dir\migraciones\*.sql" | Sort-Object Name) +
 
 foreach ($f in $archivos) {
   $nombre = "$($f.Directory.Name)/$($f.Name)"
-  $ya = psql $url -tAc "SELECT 1 FROM gestion.migraciones_aplicadas WHERE archivo='$nombre'"
+  $ya = psql -tA -d $url -c "SELECT 1 FROM gestion.migraciones_aplicadas WHERE archivo='$nombre'"
   if ($ya -ne "1") {
     Write-Host "> Aplicando $nombre"
-    psql $url -v ON_ERROR_STOP=1 -q -1 -f $f.FullName
+    psql -v ON_ERROR_STOP=1 -q -1 -f $f.FullName -d $url
     if ($LASTEXITCODE -ne 0) { throw "Fallo en $nombre" }
-    psql $url -qc "INSERT INTO gestion.migraciones_aplicadas(archivo) VALUES ('$nombre')"
+    psql -q -d $url -c "INSERT INTO gestion.migraciones_aplicadas(archivo) VALUES ('$nombre')"
   }
 }
 Write-Host "Base de datos al dia" -ForegroundColor Green
