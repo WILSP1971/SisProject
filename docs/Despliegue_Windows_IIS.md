@@ -38,7 +38,7 @@ Módulos de IIS necesarios (instálelos si faltan y reinicie IIS):
 - **URL Rewrite 2.1** — https://www.iis.net/downloads/microsoft/url-rewrite
 - **Application Request Routing (ARR) 3.0** — https://www.iis.net/downloads/microsoft/application-request-routing
 
-El instalador verifica que existan `rewrite.dll` y `requestRouter.dll` y habilita el proxy de ARR.
+El instalador verifica que los módulos `RewriteModule` y `ApplicationRequestRouting` estén registrados en IIS y habilita el proxy de ARR.
 
 ## Paso 1 · Descargar el código
 

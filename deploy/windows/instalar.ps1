@@ -46,8 +46,11 @@ $psql = Buscar-Psql; Ok "psql: $psql"
 $nssmExe = Buscar-Nssm $Nssm; Ok "NSSM: $nssmExe"
 $py = Buscar-Python; Ok "Python: $py"
 $inetsrv = Join-Path $env:windir 'System32\inetsrv'
-if (-not (Test-Path (Join-Path $inetsrv 'rewrite.dll')))       { Falla 'Falta el módulo URL Rewrite 2.1 de IIS (instálelo y vuelva a ejecutar)' }
-if (-not (Test-Path (Join-Path $inetsrv 'requestRouter.dll'))) { Falla 'Falta Application Request Routing (ARR) 3.0 de IIS (instálelo y vuelva a ejecutar)' }
+# Se consulta la lista de módulos registrados en IIS: ARR instala su DLL en
+# "C:\Program Files\IIS\Application Request Routing", no en inetsrv.
+$modulos = (& (Join-Path $inetsrv 'appcmd.exe') list config -section:system.webServer/globalModules) -join "`n"
+if ($modulos -notmatch 'RewriteModule')             { Falla 'Falta el módulo URL Rewrite 2.1 de IIS (instálelo y vuelva a ejecutar)' }
+if ($modulos -notmatch 'ApplicationRequestRouting') { Falla 'Falta Application Request Routing (ARR) 3.0 de IIS (instálelo y vuelva a ejecutar)' }
 Ok 'IIS con URL Rewrite y ARR'
 foreach ($d in @($Config, $Logs, $IisDir, (Join-Path $Base 'releases\web'))) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 
