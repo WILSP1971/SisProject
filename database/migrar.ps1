@@ -6,6 +6,7 @@
 #   - Si psql no esta en el PATH, lo busca en C:\Program Files\PostgreSQL\<version>\bin.
 # =====================================================================
 $ErrorActionPreference = "Stop"
+trap { Write-Host "ERROR: $_" -ForegroundColor Red; exit 1 }
 $dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $raiz = Split-Path -Parent $dir
 

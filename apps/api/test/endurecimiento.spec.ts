@@ -36,7 +36,7 @@ test('entorno de producción incompleto o inseguro', () => {
 
 test('entorno de producción correcto', () => {
   const r = validarEntorno({
-    NODE_ENV: 'production', DATABASE_URL: 'postgres://app:Xk29s!aQ@localhost/sierraflow', WEB_URL: 'https://appsintranet.esculapiosis.com/SisProject',
+    NODE_ENV: 'production', DATABASE_URL: 'postgres://app:Xk29s!aQ@localhost/sierraflow', WEB_URL: 'https://appsintranet.esculapiosis.com/PortalSisProject',
     JWT_CLAVE_PRIVADA: '-----BEGIN PRIVATE KEY-----\\nabc', JWT_CLAVE_PUBLICA: 'x', AUTH_GOOGLE_ID: 'g', VAPID_PUBLICA: 'a', VAPID_PRIVADA: 'b',
   });
   assert.deepEqual(r, { errores: [], avisos: [] });

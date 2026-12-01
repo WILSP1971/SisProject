@@ -44,7 +44,10 @@ try {
 
 // "node" = el mismo Node.js que ejecuta este lanzador (evita rutas con espacios como C:\Program Files\nodejs)
 const programa = ejecutable === 'node' ? process.execPath : ejecutable;
-const hijo = spawn(programa, args, { cwd, env, stdio: 'inherit', windowsHide: true });
+// Node 20.17/20.18: require() de módulos ES requiere activarse (en 20.19+ ya viene activo)
+const [mayor, menor] = process.versions.node.split('.').map(Number);
+const extra = ejecutable === 'node' && mayor === 20 && menor < 19 ? ['--experimental-require-module'] : [];
+const hijo = spawn(programa, [...extra, ...args], { cwd, env, stdio: 'inherit', windowsHide: true });
 console.log(`[lanzador] ${new Date().toISOString()} iniciado: ${ejecutable} ${args.join(' ')} (pid ${hijo.pid})`);
 hijo.on('exit', (codigo, senal) => {
   console.log(`[lanzador] ${new Date().toISOString()} terminó (código ${codigo}${senal ? `, señal ${senal}` : ''})`);

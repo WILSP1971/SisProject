@@ -8,7 +8,7 @@ export default MODO_DEMO
   ? () => NextResponse.next()
   : auth((req) => {
       if (!req.auth) {
-        // clone() conserva la subruta /SisProject (basePath); new URL('/login') la perdería
+        // clone() conserva la subruta /PortalSisProject (basePath); new URL('/login') la perdería
         const url = req.nextUrl.clone();
         const volver = req.nextUrl.pathname;
         url.pathname = '/login';

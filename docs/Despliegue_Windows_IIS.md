@@ -1,20 +1,20 @@
 # SisProject · Instalación en Windows Server 2012 R2 con IIS
 
-SisProject se publica en **https://appsintranet.esculapiosis.com/SisProject**, en el mismo sitio de IIS
+SisProject se publica en **https://appsintranet.esculapiosis.com/PortalSisProject**, en el mismo sitio de IIS
 que ya sirve `ApiCampbell`. IIS solo hace de **proxy inverso**: la aplicación corre como tres servicios
 de Windows (con NSSM) que escuchan únicamente en `127.0.0.1`.
 
 | Componente | Servicio de Windows | Puerto interno | Ruta pública |
 |---|---|---|---|
-| Web (Next.js) | `SisProject-Web` | 127.0.0.1:3010 | `/SisProject/…` |
-| API (NestJS) | `SisProject-Api` | 127.0.0.1:4010 | `/SisProject/api/…` |
-| Analítica (FastAPI) | `SisProject-Analitica` | 127.0.0.1:8010 | `/SisProject/analitica/…` |
+| Web (Next.js) | `SisProject-Web` | 127.0.0.1:3010 | `/PortalSisProject/…` |
+| API (NestJS) | `SisProject-Api` | 127.0.0.1:4010 | `/PortalSisProject/api/…` |
+| Analítica (FastAPI) | `SisProject-Analitica` | 127.0.0.1:8010 | `/PortalSisProject/analitica/…` |
 | Base de datos | PostgreSQL 16 (ya instalado) · base `sisproject` | 5432 | — |
 | Configuración y secretos | `C:\SisProject\config\.env` (fuera del repositorio) | — | — |
 | Código | `C:\SisProject\app` | — | — |
 | Web publicada | `C:\SisProject\releases\web\actual` | — | — |
 | Registros | `C:\SisProject\logs` | — | — |
-| Aplicación de IIS | `C:\SisProject\iis\web.config` | — | `/SisProject` |
+| Aplicación de IIS | `C:\SisProject\iis\web.config` | — | `/PortalSisProject` |
 
 > Las rutas **no deben tener espacios** (los servicios de NSSM las reciben sin comillas).
 
@@ -65,13 +65,13 @@ Recorre 7 pasos:
 3. PostgreSQL: rol `sierraflow_owner`, base `sisproject`, migraciones y roles de la aplicación
 4. Compila y publica (`desplegar.ps1`)
 5. Crea los servicios `SisProject-Api`, `SisProject-Web` y `SisProject-Analitica` (inicio automático, reinicio si fallan, registros rotados de 10 MB)
-6. IIS: habilita el proxy de ARR, crea el grupo de aplicaciones `SisProject` (sin .NET) y la aplicación `/SisProject` en el sitio indicado
-7. Comprueba `https://appsintranet.esculapiosis.com/SisProject/api/salud`
+6. IIS: habilita el proxy de ARR, crea el grupo de aplicaciones `SisProject` (sin .NET) y la aplicación `/PortalSisProject` en el sitio indicado
+7. Comprueba `https://appsintranet.esculapiosis.com/PortalSisProject/api/salud`
 
 Se puede volver a ejecutar sin riesgo: conserva el `.env`, la base de datos y los servicios.
 
 Parámetros opcionales: `-Base C:\SisProject`, `-Nssm "C:\nssm\win64\nssm.exe"`, `-PgPuerto 5432`,
-`-BaseDatos sisproject`, `-PuertoWeb 3010`, `-PuertoApi 4010`, `-PuertoAnalitica 8010`, `-Ruta /SisProject`.
+`-BaseDatos sisproject`, `-PuertoWeb 3010`, `-PuertoApi 4010`, `-PuertoAnalitica 8010`, `-Ruta /PortalSisProject`.
 
 ## Paso 3 · Completar la configuración
 
@@ -102,7 +102,7 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\desplegar.ps1 -SinGit
 En Google Cloud Console → *APIs y servicios → Credenciales → ID de cliente OAuth (aplicación web)*:
 
 - **Orígenes de JavaScript autorizados:** `https://appsintranet.esculapiosis.com`
-- **URI de redireccionamiento autorizado:** `https://appsintranet.esculapiosis.com/SisProject/api/auth/callback/google`
+- **URI de redireccionamiento autorizado:** `https://appsintranet.esculapiosis.com/PortalSisProject/api/auth/callback/google`
 
 Copie el ID y el secreto a `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET`, ponga `NEXT_PUBLIC_MODO_DEMO=false`
 y ejecute `desplegar.ps1 -SinGit`.
@@ -125,15 +125,15 @@ Trae lo último de git, instala dependencias, aplica migraciones nuevas, compila
 
 | Petición | Se envía a |
 |---|---|
-| `/SisProject/api/auth/*` | Web `127.0.0.1:3010/SisProject/api/auth/*` (Auth.js) |
-| `/SisProject/api/*` | API `127.0.0.1:4010/api/*` |
-| `/SisProject/analitica/*` | Analítica `127.0.0.1:8010/*` |
-| `/SisProject/*` | Web `127.0.0.1:3010/SisProject/*` |
+| `/PortalSisProject/api/auth/*` | Web `127.0.0.1:3010/PortalSisProject/api/auth/*` (Auth.js) |
+| `/PortalSisProject/api/*` | API `127.0.0.1:4010/api/*` |
+| `/PortalSisProject/analitica/*` | Analítica `127.0.0.1:8010/*` |
+| `/PortalSisProject/*` | Web `127.0.0.1:3010/PortalSisProject/*` |
 
-- La web se compila con `basePath=/SisProject`: todos sus enlaces, archivos y el Service Worker usan esa subruta.
+- La web se compila con `basePath=/PortalSisProject`: todos sus enlaces, archivos y el Service Worker usan esa subruta.
 - ARR queda con `preserveHostHeader=true` y `responseBufferLimit=0` (necesario para el tiempo real por SSE).
-- La compresión de IIS está desactivada en `/SisProject`: Next.js y la API entregan el contenido tal cual.
-- `ApiCampbell` y lo demás del sitio no se modifican: la aplicación `/SisProject` tiene su propio `web.config`.
+- La compresión de IIS está desactivada en `/PortalSisProject`: Next.js y la API entregan el contenido tal cual.
+- `ApiCampbell` y lo demás del sitio no se modifican: la aplicación `/PortalSisProject` tiene su propio `web.config`.
 
 ## Operación diaria
 
@@ -153,7 +153,7 @@ Trae lo último de git, instala dependencias, aplica migraciones nuevas, compila
 | `502.3 Bad Gateway` | Un servicio no arrancó | `Get-Service SisProject-*`; revise `C:\SisProject\logs` |
 | `500.52 URL Rewrite` | Contenido comprimido con reglas de salida | Ya se desactivó la compresión en Next (`compress: false`); verifique que el servicio web se haya reiniciado |
 | `500.50` al configurar variables | Faltan las variables permitidas | Vuelva a ejecutar `instalar.ps1` (agrega `HTTP_X_FORWARDED_*` a *allowedServerVariables*) |
-| Login: `redirect_uri_mismatch` | URI de Google distinta | Debe ser exactamente `https://appsintranet.esculapiosis.com/SisProject/api/auth/callback/google` |
+| Login: `redirect_uri_mismatch` | URI de Google distinta | Debe ser exactamente `https://appsintranet.esculapiosis.com/PortalSisProject/api/auth/callback/google` |
 | "No se pudo cargar la lista de servidores" | Falta `INTRANET_API_KEY` o la URL no resuelve desde el servidor | Complete la clave o use `INTRANET_API_URL=http://localhost/ApiCampbell/api` |
 | La compilación se detiene con "heap out of memory" | Poca RAM | Cierre procesos o suba `--max-old-space-size` en `desplegar.ps1` |
 | Error de enlaces simbólicos (EPERM) al compilar | PowerShell sin permisos de administrador | Ejecute PowerShell como Administrador |

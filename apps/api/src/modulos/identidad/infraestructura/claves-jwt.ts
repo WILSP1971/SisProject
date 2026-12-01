@@ -16,5 +16,5 @@ export const clavePublica = () => {
   return (publica ??= importSPKI(normalizar(process.env.JWT_CLAVE_PUBLICA), 'RS256'));
 };
 
-export const EMISOR = () => process.env.JWT_EMISOR ?? 'https://appsintranet.esculapiosis.com/SisProject';
+export const EMISOR = () => process.env.JWT_EMISOR ?? 'https://appsintranet.esculapiosis.com/PortalSisProject';
 export const AUDIENCIA = () => process.env.JWT_AUDIENCIA ?? 'sierraflow-api';

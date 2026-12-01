@@ -19,7 +19,7 @@ class Config(BaseSettings):
     database_url_analitica: str = ""
     database_url: str = ""
     jwt_clave_publica: str = ""
-    jwt_emisor: str = "https://appsintranet.esculapiosis.com/SisProject"
+    jwt_emisor: str = "https://appsintranet.esculapiosis.com/PortalSisProject"
     jwt_audiencia: str = "sierraflow-api"
     zona_horaria: str = "America/Bogota"
     intervalo_sla_minutos: int = 15

@@ -18,7 +18,7 @@ declare global {
 }
 declare const self: ServiceWorkerGlobalScope;
 
-// Subruta donde vive la app (/SisProject), tomada del alcance con que se registró el SW
+// Subruta donde vive la app (/PortalSisProject), tomada del alcance con que se registró el SW
 const BASE = new URL(self.registration.scope).pathname.replace(/\/+$/, '');
 const sinBase = (ruta: string) => (BASE && ruta.startsWith(BASE) ? ruta.slice(BASE.length) || '/' : ruta);
 

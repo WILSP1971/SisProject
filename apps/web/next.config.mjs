@@ -1,4 +1,6 @@
-import type { NextConfig } from 'next';
+// Configuración en JavaScript (.mjs) y no en TypeScript: Next.js la carga con import() nativo,
+// sin transpilarla a CommonJS. En Node 20.18 (Windows Server 2012 R2) el next.config.ts fallaba
+// con «Maximum call stack size exceeded» al cargarse.
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import withSerwistInit from '@serwist/next';
@@ -10,14 +12,14 @@ try {
   /* sin .env en la raíz */
 }
 
-// SisProject vive en la subruta /SisProject del sitio de IIS (appsintranet.esculapiosis.com)
-const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '/SisProject').replace(/\/+$/, '');
+// SisProject vive en la subruta /PortalSisProject del sitio de IIS (appsintranet.esculapiosis.com)
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '/PortalSisProject').replace(/\/+$/, '');
 
 // Service Worker (Offline-First). Desactivado en `next dev`: pruébalo con `pnpm preview`.
 const withSerwist = withSerwistInit({
   swSrc: 'src/app/sw.ts',
   swDest: 'public/sw.js',
-  // swUrl y scope: @serwist/next les antepone basePath solo (→ /SisProject/sw.js con alcance /SisProject/)
+  // swUrl y scope: @serwist/next les antepone basePath solo (→ /PortalSisProject/sw.js con alcance /PortalSisProject/)
   disable: process.env.NODE_ENV === 'development',
   // La página /offline es estática: se precarga para servirla cuando no hay red ni copia en caché
   additionalPrecacheEntries: [{ url: `${BASE_PATH}/offline`, revision: process.env.GIT_SHA ?? randomUUID() }],
@@ -25,7 +27,8 @@ const withSerwist = withSerwistInit({
   reloadOnOnline: false, // no recargar: se perderían formularios a medio llenar; el motor sincroniza solo
 });
 
-const config: NextConfig = {
+/** @type {import('next').NextConfig} */
+const config = {
   basePath: BASE_PATH,
   output: 'standalone',
   outputFileTracingRoot: resolve(process.cwd(), '../../'),

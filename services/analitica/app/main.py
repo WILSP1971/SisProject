@@ -24,9 +24,9 @@ async def ciclo_vida(_: FastAPI):
     await db.cerrar_pool()
 
 
-# root_path: IIS publica este servicio bajo /SisProject/analitica (ANALITICA_ROOT_PATH para cambiarlo)
+# root_path: IIS publica este servicio bajo /PortalSisProject/analitica (ANALITICA_ROOT_PATH para cambiarlo)
 app = FastAPI(title="SisProject · Analítica", version="0.1.0",
-              root_path=os.environ.get("ANALITICA_ROOT_PATH", "/SisProject/analitica"), lifespan=ciclo_vida)
+              root_path=os.environ.get("ANALITICA_ROOT_PATH", "/PortalSisProject/analitica"), lifespan=ciclo_vida)
 app.include_router(kpis.router)
 app.include_router(evaluaciones.router)
 

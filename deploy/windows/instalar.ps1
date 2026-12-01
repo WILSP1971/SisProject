@@ -12,7 +12,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Sitio,            # nombre del sitio de IIS que publica appsintranet.esculapiosis.com
   [string]$Dominio      = 'appsintranet.esculapiosis.com',
-  [string]$Ruta         = '/SisProject',
+  [string]$Ruta         = '/PortalSisProject',
   [string]$CorreoAdmin  = '',
   [string]$Base         = '',                # por defecto: la carpeta que contiene app (p. ej. E:\App\PortalSisProject)
   [string]$Nssm         = '',
@@ -23,6 +23,8 @@ param(
   [int]$PuertoApi       = 4010,
   [int]$PuertoAnalitica = 8010
 )
+# Cualquier error detiene el script con código 1 (PowerShell 4 con -File no siempre lo hace solo)
+trap { Write-Host "   XX  $_" -ForegroundColor Red; exit 1 }
 . (Join-Path $PSScriptRoot 'comun.ps1')
 Exigir-Administrador
 
@@ -211,7 +213,7 @@ foreach ($s in $servicios) {
 }
 
 # ---------------------------------------------------------------------
-Paso '6/7 IIS: aplicación /SisProject como proxy inverso'
+Paso '6/7 IIS: aplicación /PortalSisProject como proxy inverso'
 $appcmd = Join-Path $inetsrv 'appcmd.exe'
 # ARR como proxy: conserva el Host, sin búfer (tiempo real) y con tiempo de espera amplio
 & $appcmd set config -section:system.webServer/proxy /enabled:"True" /preserveHostHeader:"True" /reverseRewriteHostInResponseHeaders:"False" /responseBufferLimit:"0" /timeout:"00:05:00" /commit:apphost | Out-Null
@@ -226,7 +228,7 @@ Copy-Item (Join-Path $PSScriptRoot 'web.config') (Join-Path $IisDir 'web.config'
 # El web.config usa los puertos por defecto: se ajustan si se eligieron otros
 $wc = [IO.File]::ReadAllText((Join-Path $IisDir 'web.config'))
 $wc = $wc.Replace('127.0.0.1:3010', "127.0.0.1:$PuertoWeb").Replace('127.0.0.1:4010', "127.0.0.1:$PuertoApi").Replace('127.0.0.1:8010', "127.0.0.1:$PuertoAnalitica")
-$wc = $wc.Replace('(3010|4010|8010)', "($PuertoWeb|$PuertoApi|$PuertoAnalitica)").Replace('/SisProject/', "$Ruta/")
+$wc = $wc.Replace('(3010|4010|8010)', "($PuertoWeb|$PuertoApi|$PuertoAnalitica)").Replace('/PortalSisProject/', "$Ruta/")
 Escribir-Utf8 (Join-Path $IisDir 'web.config') $wc
 
 Import-Module WebAdministration

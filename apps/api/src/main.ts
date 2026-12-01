@@ -26,7 +26,7 @@ async function iniciar() {
   );
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new FiltroErroresDominio());
-  // CORS por origen (esquema + dominio): WEB_URL puede incluir la subruta /SisProject de IIS
+  // CORS por origen (esquema + dominio): WEB_URL puede incluir la subruta /PortalSisProject de IIS
   const origen = (() => { try { return new URL(process.env.WEB_URL ?? 'http://localhost:3000').origin; } catch { return 'http://localhost:3000'; } })();
   app.enableCors({ origin: [origen], credentials: true });
   await app.register(helmet);

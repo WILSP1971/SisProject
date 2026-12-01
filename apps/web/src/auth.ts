@@ -73,7 +73,7 @@ async function llamarApi(ruta: string, cuerpo: unknown): Promise<RespuestaSesion
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: proveedores,
   session: { strategy: 'jwt', maxAge: 60 * 60 * 24 * 30 },
-  // Subruta de IIS: Auth.js vive en /SisProject/api/auth y sus páginas también llevan el prefijo
+  // Subruta de IIS: Auth.js vive en /PortalSisProject/api/auth y sus páginas también llevan el prefijo
   basePath: conBase('/api/auth'),
   pages: { signIn: conBase('/login'), error: conBase('/login') },
   events: {

@@ -13,6 +13,8 @@ param(
   [string]$Base = '',   # por defecto: la carpeta que contiene app
   [string]$Nssm = ''
 )
+# Cualquier error detiene el script con código 1 (PowerShell 4 con -File no siempre lo hace solo)
+trap { Write-Host "   XX  $_" -ForegroundColor Red; exit 1 }
 . (Join-Path $PSScriptRoot 'comun.ps1')
 Exigir-Administrador
 
@@ -125,7 +127,7 @@ $cfg = Leer-Env $Config
 $fallas = 0
 $pruebas = @(
   @{ n = 'API';       u = "http://127.0.0.1:$($cfg['API_PORT'])/api/salud" },
-  @{ n = 'Web';       u = "http://127.0.0.1:$($cfg['PORT'])/SisProject/login" },
+  @{ n = 'Web';       u = "http://127.0.0.1:$($cfg['PORT'])$($cfg['NEXT_PUBLIC_BASE_PATH'])/login" },
   @{ n = 'Analítica'; u = "http://127.0.0.1:$($cfg['PUERTO_ANALITICA'])/salud" }
 )
 foreach ($p in $pruebas) {

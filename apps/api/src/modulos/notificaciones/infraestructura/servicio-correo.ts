@@ -39,7 +39,7 @@ export class ServicioCorreo {
 
   async enviarNotificacion(para: { email: string; nombre: string }, n: EventoNotificacion): Promise<boolean> {
     if (!this.transporte) return false;
-    const base = process.env.WEB_URL ?? 'https://appsintranet.esculapiosis.com/SisProject';
+    const base = process.env.WEB_URL ?? 'https://appsintranet.esculapiosis.com/PortalSisProject';
     const enlace = n.enlace.startsWith('http') ? n.enlace : `${base}${n.enlace}`;
     await this.transporte.sendMail({
       from: process.env.SMTP_REMITENTE || `"SisProject" <${process.env.SMTP_USUARIO}>`,

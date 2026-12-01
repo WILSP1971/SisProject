@@ -4,10 +4,10 @@ Plataforma web para crear, gestionar, asignar, evaluar y dar seguimiento a **sol
 Arquitectura **modular + Clean Architecture + DDD + Offline-First**.
 
 > **SisProject** es la edición para **Windows Server 2012 R2 + IIS**, publicada en
-> **https://appsintranet.esculapiosis.com/SisProject**. Se basa en SierraFlow (versión del VPS Linux) y agrega:
+> **https://appsintranet.esculapiosis.com/PortalSisProject**. Se basa en SierraFlow (versión del VPS Linux) y agrega:
 > - **Servidor de conexión** en el inicio de sesión (lista de `ApiCampbell/api/Usuarios/obtener-servidores`).
 > - **Empresa** en la nueva solicitud (lista de `ApiCampbell/api/Usuarios/obtener-empresas`, para el servidor elegido).
-> - Web compilada con la subruta `/SisProject` y servicios de Windows con NSSM detrás de IIS (URL Rewrite + ARR).
+> - Web compilada con la subruta `/PortalSisProject` y servicios de Windows con NSSM detrás de IIS (URL Rewrite + ARR).
 >
 > **Instalación en el servidor:** [`docs/Despliegue_Windows_IIS.md`](docs/Despliegue_Windows_IIS.md) ·
 > scripts en `deploy/windows/` (`instalar.ps1`, `desplegar.ps1`, `web.config`, `lanzador.cjs`).
