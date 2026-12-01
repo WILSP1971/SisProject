@@ -1,0 +1,38 @@
+{
+  "name": "SisProject · Gestión de Proyectos",
+  "short_name": "SisProject",
+  "description": "Solicitudes de requerimiento, seguimiento y dirección de proyectos.",
+  "lang": "es-CO",
+  "start_url": "/SisProject/dashboard",
+  "scope": "/SisProject/",
+  "display": "standalone",
+  "background_color": "#08161d",
+  "theme_color": "#08161d",
+  "icons": [
+    {
+      "src": "/SisProject/iconos/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/SisProject/iconos/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/SisProject/iconos/icono-enmascarable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/SisProject/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "/SisProject/"
+}
