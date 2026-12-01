@@ -94,11 +94,13 @@ if (-not (Test-Path (Join-Path $standalone 'apps\web\server.js'))) { Falla 'No s
 Copiar-Carpeta $standalone $rel
 Copiar-Carpeta (Join-Path $App 'apps\web\public') (Join-Path $rel 'apps\web\public')
 Copiar-Carpeta (Join-Path $App 'apps\web\.next\static') (Join-Path $rel 'apps\web\.next\static')
-# Comprobación: la copia debe poder cargar Next.js (falla si node_modules quedó con enlaces de pnpm)
-Push-Location (Join-Path $rel 'apps\web')
-node -e "require.resolve('next/dist/server/next.js'); require.resolve('styled-jsx/package.json'); require.resolve('react')" 2>$null
-$okModulos = ($LASTEXITCODE -eq 0); Pop-Location
-if (-not $okModulos) { Remove-Item $rel -Recurse -Force -ErrorAction SilentlyContinue; Falla 'La copia de la web no encuentra sus módulos (next, react, styled-jsx). Borre la carpeta node_modules de app y vuelva a desplegar' }
+# Comprobación: la copia debe poder cargar Next.js. NODE_PATH = node_modules de app (como lo fija lanzador.cjs
+# en los servicios): cubre los paquetes que el empaquetado standalone de Next.js no copia.
+$env:NODE_PATH = Join-Path $App 'node_modules'
+$salida = & node (Join-Path $PSScriptRoot 'verificar-modulos.cjs') (Join-Path $rel 'apps\web')
+if ($LASTEXITCODE -ne 0) { Remove-Item $rel -Recurse -Force -ErrorAction SilentlyContinue; Falla "La web publicada no carga: $salida" }
+$global:LASTEXITCODE = 0
+Ok "$salida"
 $actual = Join-Path $Releases 'actual'
 $nssmExe = Buscar-Nssm $Nssm
 $hayServicioWeb = [bool](Get-Service 'SisProject-Web' -ErrorAction SilentlyContinue)
