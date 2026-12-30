@@ -140,8 +140,7 @@ Paso '7/8 Servicio de analítica (Python)'
 $venv = Join-Path $App 'services\analitica\.venv'
 if (-not (Test-Path (Join-Path $venv 'Scripts\python.exe'))) {
   $py = Buscar-Python
-  if ($py -like '*py.exe') { Ejecutar $py @('-3', '-m', 'venv', $venv) 'No se pudo crear el entorno de Python' }
-  else { Ejecutar $py @('-m', 'venv', $venv) 'No se pudo crear el entorno de Python' }
+  Ejecutar $py @('-m', 'venv', $venv) 'No se pudo crear el entorno de Python'
 }
 $pip = Join-Path $venv 'Scripts\python.exe'
 Ejecutar $pip @('-m', 'pip', 'install', '-q', '--upgrade', 'pip') 'pip no se pudo actualizar'
@@ -150,19 +149,23 @@ Ok 'Dependencias de Python instaladas'
 
 # ---------------------------------------------------------------------
 Paso '8/8 Reinicio y verificación'
-foreach ($s in @('SisProject-Api', 'SisProject-Web', 'SisProject-Analitica')) {
-  if (Get-Service $s -ErrorAction SilentlyContinue) { & $nssmExe restart $s | Out-Null; Ok "$s reiniciado" }
-  else { Aviso "$s no está instalado (lo crea instalar.ps1)" }
-}
+# Solo se reinicia y verifica lo que existe: en la primera instalación los servicios aún no están creados
+# (los crea instalar.ps1 después de este paso, y él mismo verifica al final).
+$pruebas = @()
 $cfg = Leer-Env $Config
+$urls = @{
+  'SisProject-Api'       = @{ n = 'API';       u = "http://127.0.0.1:$($cfg['API_PORT'])/api/salud" }
+  'SisProject-Web'       = @{ n = 'Web';       u = "http://127.0.0.1:$($cfg['PORT'])$($cfg['NEXT_PUBLIC_BASE_PATH'])/login" }
+  'SisProject-Analitica' = @{ n = 'Analítica'; u = "http://127.0.0.1:$($cfg['PUERTO_ANALITICA'])/salud" }
+}
+foreach ($s in @('SisProject-Api', 'SisProject-Web', 'SisProject-Analitica')) {
+  if (Get-Service $s -ErrorAction SilentlyContinue) { & $nssmExe restart $s | Out-Null; Ok "$s reiniciado"; $pruebas += $urls[$s] }
+  else { Aviso "$s no está instalado todavía (lo crea instalar.ps1)" }
+}
+$logs = Join-Path $Base 'logs'
 $fallas = 0
-$pruebas = @(
-  @{ n = 'API';       u = "http://127.0.0.1:$($cfg['API_PORT'])/api/salud" },
-  @{ n = 'Web';       u = "http://127.0.0.1:$($cfg['PORT'])$($cfg['NEXT_PUBLIC_BASE_PATH'])/login" },
-  @{ n = 'Analítica'; u = "http://127.0.0.1:$($cfg['PUERTO_ANALITICA'])/salud" }
-)
 foreach ($p in $pruebas) {
-  if (Esperar-Url $p.u 90) { Ok "$($p.n)  $($p.u)" } else { Aviso "$($p.n) no responde: $($p.u) (revise C:\SisProject\logs)"; $fallas++ }
+  if (Esperar-Url $p.u 90) { Ok "$($p.n)  $($p.u)" } else { Aviso "$($p.n) no responde: $($p.u) (revise $logs)"; $fallas++ }
 }
 $min = [int]((Get-Date) - $inicio).TotalMinutes
 if ($fallas) { Falla "Despliegue terminado con $fallas servicio(s) sin responder ($min min)" }
